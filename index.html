@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Ngủ Ngon!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            background: #0a0a1a;
+            color: #e2e2e2;
+            min-height: 100vh;
+            position: relative;
+        }
+        /* Scene container */
+        
+        .scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 1;
+        }
+        
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        /* Scene backgrounds */
+        
+        #scene1 {
+            background: radial-gradient(circle at center, #0f0c29 0%, #1a1a2e 50%, #16213e 100%);
+        }
+        
+        #scene2 {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0a3d62 50%, #1a1a2e 100%);
+        }
+        
+        #scene3 {
+            background: linear-gradient(135deg, #16213e 0%, #3a1c71 50%, #16213e 100%);
+        }
+        
+        #scene4 {
+            background: radial-gradient(circle at center, #0a0a1a 0%, #1a1a2e 50%, #0a0a1a 100%);
+        }
+        
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: #f8f8f8;
+            text-shadow: 0 0 15px rgba(100, 149, 237, 0.7);
+        }
+        
+        .message {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: messageAppear 1s forwards 0.5s;
+        }
+        
+        @keyframes messageAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .heart {
+            font-size: 2.5rem;
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+            margin: 1rem 0;
+            color: #ff6b6b;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+        
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1);
+            }
+            75% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        /* Navigation dots */
+        
+        .nav-dots {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            z-index: 10;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dot.active {
+            background: #6495ed;
+            transform: scale(1.3);
+        }
+        /* Stars background */
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+            opacity: 0;
+        }
+        
+        @keyframes twinkle {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+        /* Moon */
+        
+        .moon {
+            position: absolute;
+            top: 15%;
+            right: 15%;
+            width: 100px;
+            height: 100px;
+            background: #f5f3ce;
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(245, 243, 206, 0.6);
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+        /* Button */
+        
+        .btn {
+            background: rgba(100, 149, 237, 0.4);
+            border: 2px solid #6495ed;
+            color: #f8f8f8;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            background: rgba(100, 149, 237, 0.6);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        /* Special effects container */
+        
+        .effects-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        /* Sleeping icons effect */
+        
+        .sleep-icon {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            animation: floatUp 4s linear forwards;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            z-index: 101;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+        /* Final scene elements */
+        
+        .final-element {
+            position: absolute;
+            opacity: 0;
+            transition: all 1s ease;
+        }
+        /* Responsive */
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            .message {
+                font-size: 1.1rem;
+                padding: 1.2rem;
+            }
+            .moon {
+                width: 70px;
+                height: 70px;
+                right: 10%;
+            }
+            .btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background elements -->
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+    <div class="effects-container" id="effectsContainer"></div>
+
+    <!-- Scenes -->
+    <div class="scene active" id="scene1">
+        <h1>Chúc Cậu Ngủ Ngon</h1>
+        <div class="message">
+            <p>Khi màn đêm buông xuống, tớ chỉ muốn gửi đến cậu</p>
+            <p>Những lời lời chúc ngọt ngào nhất</p>
+            <div class="heart">🤗</div>
+            <p>Để cậu có một giấc ngủ thật bình yên</p>
+        </div>
+    </div>
+
+    <div class="scene" id="scene2">
+        <h1>Giấc Mơ Ngọt Ngào</h1>
+        <div class="message">
+            <p>Chúc cậu chìm vào giấc ngủ thật sâu</p>
+            <p>Với những giấc mơ đẹp như cổ tích</p>
+            <div class="heart">🌙</div>
+            <p>Nơi chỉ có niềm vui và hạnh phúc</p>
+        </div>
+    </div>
+
+    <div class="scene" id="scene3">
+        <h1>Bình Yên Đêm Nay</h1>
+        <div class="message">
+            <p>Gửi cậu tất cả sự ấm áp</p>
+            <p>Ngủ thật ngon nhé, cô gái đáng yêu!</p>
+            <div class="heart">✨</div>
+            <p>Để sáng mai thức dậy, cậu luôn rạng ngời</p>
+        </div>
+    </div>
+
+    <div class="scene" id="scene4">
+        <h1>Ngủ Ngon Cậu Nhé</h1>
+        <div class="message">
+            <p>Đêm nay và mọi đêm sau nữa</p>
+            <p>Tớ luôn ở đây, lắng nghe cậu</p>
+            <div class="heart">💤</div>
+            <p>Nhắm mắt lại và ngủ ngon nhé, Mơ những giấc mơ ngọt ngào và sáng mai thức dậy thật tươi tắn nha!</p>
+        </div>
+        <button class="btn" id="specialBtn">
+            <i class="fas fa-magic"></i> Phép Màu Đêm Nay <i class="fas fa-star"></i>
+        </button>
+    </div>
+
+    <!-- Navigation dots -->
+    <div class="nav-dots" id="navDots">
+        <div class="dot active" data-scene="1"></div>
+        <div class="dot" data-scene="2"></div>
+        <div class="dot" data-scene="3"></div>
+        <div class="dot" data-scene="4"></div>
+    </div>
+
+    <script>
+        // Tạo sao lấp lánh
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                // Random kích thước và vị trí
+                const size = Math.random() * 3 + 1;
+                const posX = Math.random() * window.innerWidth;
+                const posY = Math.random() * window.innerHeight;
+                const duration = Math.random() * 3 + 2 + 's';
+                const delay = Math.random() * 5 + 's';
+
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${posX}px`;
+                star.style.top = `${posY}px`;
+                star.style.animationDelay = delay;
+                star.style.setProperty('--duration', duration);
+
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Chuyển cảnh
+        let currentScene = 1;
+        const totalScenes = 4;
+        const scenes = document.querySelectorAll('.scene');
+        const dots = document.querySelectorAll('.dot');
+
+        function changeScene(sceneNumber) {
+            // Ẩn cảnh hiện tại
+            scenes[currentScene - 1].classList.remove('active');
+            dots[currentScene - 1].classList.remove('active');
+
+            // Hiển thị cảnh mới
+            scenes[sceneNumber - 1].classList.add('active');
+            dots[sceneNumber - 1].classList.add('active');
+
+            currentScene = sceneNumber;
+
+            // Reset animation cho message của cảnh mới
+            const message = scenes[sceneNumber - 1].querySelector('.message');
+            message.style.animation = 'none';
+            void message.offsetWidth; // Trigger reflow
+            message.style.animation = 'messageAppear 1s forwards 0.5s';
+        }
+
+        // Thêm sự kiện cho dots điều hướng
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const sceneNumber = parseInt(dot.getAttribute('data-scene'));
+                if (sceneNumber !== currentScene) {
+                    changeScene(sceneNumber);
+                }
+            });
+        });
+
+        // Tự động chuyển cảnh sau mỗi 5 giây
+        let autoChangeInterval = setInterval(() => {
+            const nextScene = currentScene % totalScenes + 1;
+            changeScene(nextScene);
+        }, 8000);
+
+        // Dừng tự động chuyển cảnh khi hover vào dots
+        const navDots = document.getElementById('navDots');
+        navDots.addEventListener('mouseenter', () => {
+            clearInterval(autoChangeInterval);
+        });
+
+        navDots.addEventListener('mouseleave', () => {
+            autoChangeInterval = setInterval(() => {
+                const nextScene = currentScene % totalScenes + 1;
+                changeScene(nextScene);
+            }, 8000);
+        });
+
+        // Hiệu ứng đặc biệt khi nhấn nút ở cảnh cuối
+        function createSpecialEffect() {
+            const container = document.getElementById('effectsContainer');
+            container.innerHTML = '';
+
+            // Tạo các icon bay
+            const icons = ['😴', '💤', '🌙', '✨', '⭐', '🌟', '😊', '🛌', '🌠', '🌌', '🌛', '🌜', '💫', '💖', '💝'];
+            const iconCount = 50;
+
+            for (let i = 0; i < iconCount; i++) {
+                setTimeout(() => {
+                    const icon = document.createElement('div');
+                    icon.classList.add('sleep-icon');
+                    icon.textContent = icons[Math.floor(Math.random() * icons.length)];
+
+                    // Random vị trí bắt đầu (từ nút)
+                    const btnRect = document.getElementById('specialBtn').getBoundingClientRect();
+                    const startX = btnRect.left + btnRect.width / 2 + (Math.random() - 0.5) * 50;
+                    const startY = btnRect.top + btnRect.height / 2 + (Math.random() - 0.5) * 30;
+
+                    icon.style.left = `${startX}px`;
+                    icon.style.top = `${startY}px`;
+
+                    // Random kích thước
+                    const size = Math.random() * 30 + 20;
+                    icon.style.fontSize = `${size}px`;
+
+                    // Random hướng bay
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 100 + Math.random() * 100;
+                    const endX = startX + Math.cos(angle) * distance;
+                    const endY = startY - Math.sin(angle) * 100 - Math.random() * 500;
+
+                    // Random thời gian animation
+                    const duration = Math.random() * 3 + 3;
+                    icon.style.animation = `floatUp ${duration}s linear forwards`;
+                    icon.style.setProperty('--endX', `${endX}px`);
+                    icon.style.setProperty('--endY', `${endY}px`);
+
+                    container.appendChild(icon);
+
+                    // Xóa icon sau khi animation kết thúc
+                    setTimeout(() => {
+                        icon.remove();
+                    }, duration * 1000);
+                }, i * 100);
+            }
+
+            // Hiệu ứng pháo hoa sao
+            createStarFireworks();
+        }
+
+        // Tạo hiệu ứng pháo hoa sao
+        function createStarFireworks() {
+            const container = document.getElementById('effectsContainer');
+            const colors = ['#6495ed', '#ff6b6b', '#f5f3ce', '#a3f7bf', '#f8a5c2'];
+
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const centerX = window.innerWidth / 2;
+                    const centerY = window.innerHeight / 2;
+                    const particleCount = 30 + Math.floor(Math.random() * 20);
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
+                    for (let j = 0; j < particleCount; j++) {
+                        const particle = document.createElement('div');
+                        particle.classList.add('star-particle');
+
+                        const angle = Math.random() * Math.PI * 2;
+                        const distance = 50 + Math.random() * 150;
+                        const duration = 1 + Math.random() * 2;
+
+                        particle.style.width = `${Math.random() * 4 + 2}px`;
+                        particle.style.height = particle.style.width;
+                        particle.style.backgroundColor = color;
+                        particle.style.borderRadius = '50%';
+                        particle.style.position = 'absolute';
+                        particle.style.left = `${centerX}px`;
+                        particle.style.top = `${centerY}px`;
+                        particle.style.opacity = '0';
+                        particle.style.boxShadow = `0 0 5px ${color}`;
+
+                        const animation = `firework ${duration}s forwards ${i * 0.3}s`;
+                        particle.style.animation = animation;
+                        particle.style.setProperty('--angle', `${angle}rad`);
+                        particle.style.setProperty('--distance', `${distance}px`);
+
+                        container.appendChild(particle);
+
+                        setTimeout(() => {
+                            particle.remove();
+                        }, (duration + i * 0.3) * 1000);
+                    }
+                }, i * 300);
+            }
+
+            // Thêm keyframe animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes firework {
+                    0% { 
+                        transform: translate(0, 0);
+                        opacity: 1;
+                    }
+                    100% { 
+                        transform: translate(calc(cos(var(--angle)) * var(--distance)), 
+                                   calc(sin(var(--angle)) * var(--distance) * -1));
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Khởi tạo khi trang load xong
+        window.addEventListener('load', () => {
+            createStars();
+
+            // Thêm sự kiện cho nút đặc biệt
+            document.getElementById('specialBtn').addEventListener('click', () => {
+                createSpecialEffect();
+
+                // Hiệu ứng nút
+                const btn = document.getElementById('specialBtn');
+                btn.style.animation = 'pulse 0.5s';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 500);
+            });
+        });
+
+        // Thêm keyframe cho animation pulse
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(100, 149, 237, 0.7); }
+                70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(100, 149, 237, 0); }
+                100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(100, 149, 237, 0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+
+</html>
